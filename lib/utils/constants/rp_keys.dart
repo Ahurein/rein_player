@@ -50,6 +50,24 @@ class RpKeysConstants {
   /// keyboard shortcuts enabled
   static const String keyboardShortcutsEnabledKey = "keyboardShortcutsEnabledKey";
 
+  /// individually disabled keyboard shortcuts
+  static const String disabledKeyboardShortcutsKey =
+      "disabledKeyboardShortcutsKey";
+
+  /// video colour adjustments (brightness / contrast / saturation / hue)
+  static const String videoAdjustmentsKey = "videoAdjustmentsKey";
+  static const String videoBrightnessKey = "videoBrightness";
+  static const String videoContrastKey = "videoContrast";
+  static const String videoSaturationKey = "videoSaturation";
+  static const String videoHueKey = "videoHue";
+
+  /// audio / subtitle synchronisation
+  static const String audioDelayKey = "audioDelayKey";
+  static const String subtitleDelayKey = "subtitleDelayKey";
+
+  /// screenshots
+  static const String screenshotDirectoryKey = "screenshotDirectoryKey";
+
   /// video playback positions
   static const String videoPositionsKey = "videoPositionsKey";
 

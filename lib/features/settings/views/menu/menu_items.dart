@@ -9,8 +9,12 @@ import 'package:rein_player/features/playback/controller/ab_loop_controller.dart
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_info_controller.dart';
+import 'package:rein_player/features/playback/controller/screenshot_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/settings/views/audio_sync_modal.dart';
+import 'package:rein_player/features/settings/views/video_adjustments_modal.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -63,12 +67,50 @@ List<RpMenuItem> get defaultMenuData {
       ],
     ),
 
+    /// Video adjustments / screenshots / playback information
+    RpMenuItem(
+      text: LocaleKeys.menuVideo.tr,
+      icon: Icons.movie_filter,
+      subMenuItems: [
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuVideoAdjustments.tr,
+          onTap: () {
+            Get.dialog(const VideoAdjustmentsModal());
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.camera_alt,
+          text: LocaleKeys.menuScreenshot.tr,
+          onTap: ScreenshotController.to.capture,
+        ),
+        RpMenuItem(
+          icon: Icons.folder_open,
+          text: LocaleKeys.menuScreenshotFolder.tr,
+          onTap: ScreenshotController.to.pickOutputDirectory,
+        ),
+        RpMenuItem(
+          icon: PlaybackInfoController.to.isVisible.value ? Icons.check : null,
+          text: LocaleKeys.menuPlaybackInfo.tr,
+          onTap: PlaybackInfoController.to.toggle,
+        ),
+      ],
+    ),
+
     /// Audio
     RpMenuItem(
       text: LocaleKeys.menuAudio.tr,
       icon: Icons.audiotrack,
-      subMenuItems:
-          _buildAudioTrackMenu(availableAudioTracks, currentAudioTrack),
+      subMenuItems: [
+        ..._buildAudioTrackMenu(availableAudioTracks, currentAudioTrack),
+        RpMenuItem(
+          icon: Icons.sync_alt,
+          text: LocaleKeys.menuAudioSync.tr,
+          onTap: () {
+            Get.dialog(const AudioSyncModal());
+          },
+        ),
+      ],
     ),
 
     // Preferences submenu

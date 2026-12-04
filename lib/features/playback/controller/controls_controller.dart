@@ -129,6 +129,23 @@ class ControlsController extends GetxController {
     await player.seek(Duration(seconds: seekTo));
   }
 
+  /// Steps exactly one decoded frame using mpv's native frame stepping.
+  /// Playback is paused first so the step is visible and accurate.
+  Future<void> stepFrame({required bool forward}) async {
+    if (VideoAndControlController.to.currentVideo.value == null) return;
+    final platform = player.platform;
+    if (platform is! NativePlayer) return;
+
+    try {
+      if (player.state.playing) {
+        await player.pause();
+      }
+      await platform.command([forward ? 'frame-step' : 'frame-back-step']);
+    } catch (_) {
+      // Frame stepping is unavailable for some streams (e.g. live).
+    }
+  }
+
   String getFormattedTotalDuration() {
     if (videoDuration.value == null) return RpText.defaultVideoDuration;
     return RpDurationHelper.formatDuration(videoDuration.value!);

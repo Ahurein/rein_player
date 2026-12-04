@@ -5,6 +5,25 @@ All notable changes to ReinPlayer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+#### Playback Tools
+- **Video Adjustments**: Real-time brightness, contrast, saturation and hue applied through the mpv engine (W/E, R/T, Y/U, I/O, Q to reset)
+- **Subtitle Sync**: Per-file subtitle delay with fine (0.5 s), large (5 s) and reset shortcuts
+- **Audio Sync**: Audio delay adjustment in 0.05 s steps with reset
+- **Frame Stepping**: Pause and step one frame forward or backward (F/D)
+- **Screenshots**: Capture a PNG at the video's original resolution (K), with a configurable destination folder
+- **Playback Info Overlay**: Tab shows resolution, codec, tracks, speed and delays
+- **On-Screen Feedback**: OSD for adjustments, speed, frames, screenshots and stretch changes
+- **Numpad Frame Stretch**: PotPlayer-style Num 6/4 and Num 8/2 stretching with Num 5 reset
+- **4x Playback Speed**: Speed steps extended to 4x
+
+### Changed
+- Enter now always toggles fullscreen, regardless of which panel has focus, and Esc only exits fullscreen
+- Playback speed is clamped to 0.25x–4x
+
 ## [1.1.0] - 2026-02-08
 
 ### Added

@@ -11,14 +11,19 @@ import 'translations/zh_CN.dart';
 
 class AppTranslations extends Translations {
   @override
-  Map<String, Map<String, String>> get keys => {
-        'en': EnTranslations.translations,
-        'zh_CN': ZhCnTranslations.translations,
-        'ja': JaTranslations.translations,
-        'ko': KoTranslations.translations,
-        'fr': FrTranslations.translations,
-        'de': DeTranslations.translations,
-        'es': EsTranslations.translations,
-        'ru': RuTranslations.translations,
-      };
+  Map<String, Map<String, String>> get keys {
+    // English acts as fallback for keys a translation has not covered yet,
+    // while each language file keeps overriding its own entries.
+    const english = EnTranslations.translations;
+    return {
+      'en': english,
+      'zh_CN': {...english, ...ZhCnTranslations.translations},
+      'ja': {...english, ...JaTranslations.translations},
+      'ko': {...english, ...KoTranslations.translations},
+      'fr': {...english, ...FrTranslations.translations},
+      'de': {...english, ...DeTranslations.translations},
+      'es': {...english, ...EsTranslations.translations},
+      'ru': {...english, ...RuTranslations.translations},
+    };
+  }
 }

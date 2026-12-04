@@ -6,8 +6,10 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
+import 'package:rein_player/features/playback/controller/audio_sync_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
+import 'package:rein_player/features/playback/controller/video_stretch_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/playback/models/video_audio_item.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -15,6 +17,7 @@ import 'package:rein_player/features/playlist/controller/album_content_controlle
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/controller/video_adjustments_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/device/rp_device_utils.dart';
@@ -144,6 +147,13 @@ class VideoAndControlController extends GetxController {
     addMediaStreamsForInfo();
     await videoPlayerController.player.open(Media(media.location));
     await VolumeController.to.ensureVolume();
+
+    // Restore persisted look / synchronisation preferences after the new
+    // media has been loaded (mpv may reset output state on load).
+    await VideoAdjustmentsController.to.applyAll();
+    await VideoStretchController.to.apply();
+    await AudioSyncController.to.apply();
+    await SubtitleController.to.applyDelay();
 
     // Restore saved position (wait a bit for player to be ready)
     final savedPosition = _getSavedPosition(media.location);

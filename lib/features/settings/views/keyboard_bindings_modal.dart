@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:rein_player/features/player_frame/models/shortcut_modifiers.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -234,37 +235,68 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                         ),
                         subtitle: _buildSubtitle(action),
                         trailing: SizedBox(
-                          width: 100,
-                          child: GestureDetector(
-                            onTap: () => _startEditingKey(action),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: editingAction == action
-                                    ? RpColors.accent.withValues(alpha: 0.2)
-                                    : RpColors.black_600,
-                                borderRadius: BorderRadius.circular(4),
-                                border: editingAction == action
-                                    ? Border.all(color: RpColors.accent)
-                                    : null,
-                              ),
-                              child: Text(
-                                currentKey != null
-                                    ? controller.getKeyDisplayName(currentKey)
-                                    : LocaleKeys.keyboardUnassigned.tr,
-                                style: TextStyle(
-                                  color: editingAction == action
-                                      ? RpColors.accent
-                                      : RpColors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
+                          width: 150,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Obx(() => Tooltip(
+                                    message: controller.isActionEnabled(action)
+                                        ? 'Disable shortcut'
+                                        : 'Enable shortcut',
+                                    child: IconButton(
+                                      visualDensity: VisualDensity.compact,
+                                      iconSize: 16,
+                                      onPressed: () => controller.setActionEnabled(
+                                        action,
+                                        !controller.isActionEnabled(action),
+                                      ),
+                                      icon: Icon(
+                                        controller.isActionEnabled(action)
+                                            ? Icons.visibility
+                                            : Icons.visibility_off,
+                                        color: controller.isActionEnabled(action)
+                                            ? RpColors.white_300
+                                            : RpColors.black_500,
+                                      ),
+                                    ),
+                                  )),
+                              const SizedBox(width: 2),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () => _startEditingKey(action),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: editingAction == action
+                                          ? RpColors.accent
+                                              .withValues(alpha: 0.2)
+                                          : RpColors.black_600,
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: editingAction == action
+                                          ? Border.all(color: RpColors.accent)
+                                          : null,
+                                    ),
+                                    child: Text(
+                                      currentKey != null
+                                          ? controller
+                                              .getKeyDisplayName(currentKey)
+                                          : LocaleKeys.keyboardUnassigned.tr,
+                                      style: TextStyle(
+                                        color: editingAction == action
+                                            ? RpColors.accent
+                                            : RpColors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                    ),
+                                  ),
                                 ),
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ),
@@ -294,42 +326,13 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
   }
 
   Widget? _buildSubtitle(String action) {
-    const actionsToHoldShift = [
-      'big_seek_backward',
-      'big_seek_forward',
-      'delete_and_skip',
-      'previous_bookmark',
-    ];
-    const actionsToHoldCtrl = [
-      'toggle_playlist',
-      'toggle_developer_log',
-      'toggle_keyboard_bindings',
-      'add_bookmark',
-      'add_ab_loop_segment',
-    ];
-    const actionsToHoldCtrlShift = [
-      'toggle_bookmark_list',
-      'toggle_ab_loop_playback',
-      'export_ab_loops',
-    ];
-
-    if (actionsToHoldCtrlShift.contains(action)) {
-      return Text(
-        LocaleKeys.keyboardHoldCtrlShift.tr,
-        style: const TextStyle(color: RpColors.black_500, fontSize: 11),
-      );
-    } else if (actionsToHoldShift.contains(action)) {
-      return Text(
-        LocaleKeys.keyboardHoldShift.tr,
-        style: const TextStyle(color: RpColors.black_500, fontSize: 11),
-      );
-    } else if (actionsToHoldCtrl.contains(action)) {
-      return Text(
-        LocaleKeys.keyboardHoldCtrl.tr,
-        style: const TextStyle(color: RpColors.black_500, fontSize: 11),
-      );
-    }
-    return null;
+    final modifiers =
+        KeyboardPreferencesController.to.modifiersFor(action);
+    if (modifiers.isEmpty) return null;
+    return Text(
+      'Hold ${modifierDisplayName(modifiers)}',
+      style: const TextStyle(color: RpColors.black_500, fontSize: 11),
+    );
   }
 
   void _startEditingKey(String action) {

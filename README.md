@@ -121,7 +121,32 @@ This release brings powerful new features and significant improvements:
 | Page Down           | Goto Next Video               | ✅           |
 | Shift + Delete      | Delete Video and Skip to Next | ✅           |
 | s                   | Shuffle Playlist              | ✅           |
+| w / e               | Brightness − / +              | ✅           |
+| r / t               | Contrast − / +                | ✅           |
+| y / u               | Saturation − / +              | ✅           |
+| i / o               | Hue − / +                     | ✅           |
+| q                   | Reset Video Adjustments       | ✅           |
+| , / .               | Subtitle Delay − / + 0.5s     | ✅           |
+| Ctrl + , / .        | Subtitle Delay − / + 5s       | ✅           |
+| /                   | Reset Subtitle Delay          | ✅           |
+| Alt + Arrow Keys    | Move Subtitles                | ✅           |
+| Alt + Home          | Reset Subtitle Position       | ✅           |
+| Alt + Page Up/Down  | Subtitle Font Size + / −      | ✅           |
+| Shift + , / .       | Audio Delay Slower / Faster   | ✅           |
+| Shift + /           | Reset Audio Delay             | ✅           |
+| d / f               | Previous / Next Frame         | ✅           |
+| k                   | Capture Screenshot            | ✅           |
+| Tab                 | Playback Information          | ✅           |
+| Num 6 / Num 4       | Stretch Frame Width + / −     | ✅           |
+| Num 8 / Num 2       | Stretch Frame Height + / −    | ✅           |
+| Num 5               | Reset Frame Stretch           | ✅           |
 
+- PotPlayer-inspired playback tools:
+  - Real-time brightness, contrast, saturation and hue adjustments on the video engine
+  - Subtitle and audio delay synchronisation, with reset and fine/large steps
+  - Frame-by-frame stepping, PNG screenshots at the video's original resolution and a Tab playback-info overlay
+  - Numpad frame stretching (Num 6/4 width, Num 8/2 height, Num 5 reset) and playback speed up to 4x
+  - On-screen feedback for every adjustment
 - Enhanced fullscreen mode with edge-hover menu display and auto-hide functionality
 - Mouse wheel volume control - scroll over video to adjust volume
 - Window actions (Always-on-top, minimize, maximize, fullscreen, close)

@@ -5,6 +5,8 @@ import 'package:rein_player/core/video_player.dart';
 class PlaybackSpeedController extends GetxController {
   static PlaybackSpeedController get to => Get.find();
 
+  static const double maxSpeed = 4.0;
+
   final List<double> speedOptions = [
     0.25,
     0.5,
@@ -13,7 +15,11 @@ class PlaybackSpeedController extends GetxController {
     1.25,
     1.5,
     1.75,
-    2.0
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    maxSpeed
   ];
 
   final RxInt currentSpeedIndex = 3.obs;
@@ -38,7 +44,16 @@ class PlaybackSpeedController extends GetxController {
     }
   }
 
+  void resetSpeed() {
+    final index = speedOptions.indexOf(1.0);
+    currentSpeedIndex.value = index >= 0 ? index : 3;
+    updateSpeed(1.0);
+  }
+
   void updateSpeed(double speed) {
+    speed = speed.clamp(speedOptions.first, maxSpeed);
+    final index = speedOptions.indexOf(speed);
+    if (index >= 0) currentSpeedIndex.value = index;
     currentSpeed.value = speed;
     VideoPlayer.getInstance.player.setRate(speed);
 
