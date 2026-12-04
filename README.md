@@ -62,19 +62,17 @@ ReinPlayer follows the **MVVM** architecture along with a hybrid **feature + lay
 
 ---
 
-## 🎉 What's New in v1.1.0
+## 🎉 What's New in v1.2.0
 
-This release brings powerful new features and significant improvements:
+This release brings PotPlayer-inspired playback tools:
 
-- 🎯 **Context-Aware Keyboard Shortcuts** - Arrow keys intelligently switch between player and playlist control
-- 🔖 **Bookmark Management** - Save and navigate multiple timestamps per video
-- 🔁 **A-B Loop Segments** - PotPlayer-compatible loop system for practice and learning
-- 👁️ **Seek Preview** - Visual timestamp overlay when seeking
-- 🎨 **Enhanced Subtitle Customization** - Full control over fonts, colors, and positioning
-- ⏯️ **Resume Playback** - Pick up right where you left off with timestamp memory
-- 🍎 **macOS Enhancements** - Set as default player, improved Finder integration
-- 📋 **Rich Playlist Context Menu** - Delete, copy, show in file manager, and more
-- ⚙️ **Global Keyboard Shortcuts Toggle** - Enable/disable all shortcuts instantly
+- 🎛️ **Video Adjustments** - Real-time brightness, contrast, saturation and hue with reset
+- 🔊 **Subtitle & Audio Sync** - Delay corrections with fine, large and reset shortcuts
+- 🖼️ **Frames & Screenshots** - Step frame by frame and capture PNGs at the video's original resolution
+- 📺 **Numpad Frame Stretch** - Num 6/4 width, Num 8/2 height, Num 5 reset
+- ⏩ **4x Playback Speed** - Speed range extended from 0.25x to 4x
+- 📋 **Playback Info Overlay** - Resolution, codec, tracks, speed and delays on Tab
+- ⌨️ **Enter Always Fullscreen** - Enter toggles fullscreen from any panel; Esc exits
 
 [View Full Changelog →](CHANGELOG.md)
 
@@ -93,9 +91,10 @@ This release brings powerful new features and significant improvements:
 | ------------------- | ----------------------------- | ------------ |
 | Spacebar            | Pause / Play                  | ✅           |
 | m                   | Mute / Unmute                 | ✅           |
-| Ctrl + h            | Show / Hide Subtitles         | ✅           |
+| h                   | Show / Hide Subtitles         | ✅           |
+| Alt + h             | Toggle Subtitle Visibility    | ✅           |
 | Esc                 | Exit Fullscreen               | ✅           |
-| Enter               | Enter Fullscreen              | ✅           |
+| Enter               | Toggle Fullscreen             | ✅           |
 | Right Arrow         | Seek Forward                  | ✅           |
 | Left Arrow          | Seek Backward                 | ✅           |
 | Shift + Right Arrow | Big Seek Forward              | ✅           |
@@ -116,29 +115,44 @@ This release brings powerful new features and significant improvements:
 | Ctrl + k            | Toggle Keyboard Bindings      | ✅           |
 | Ctrl + d            | Toggle Developer Log          | ✅           |
 | x                   | Decrease Playback Speed       | ✅           |
-| c                   | Increase Playback Speed       | ✅           |
+| c                   | Increase Playback Speed (4x)  | ✅           |
+| z                   | Reset Playback Speed          | ✅           |
 | Page Up             | Goto Previous Video           | ✅           |
 | Page Down           | Goto Next Video               | ✅           |
 | Shift + Delete      | Delete Video and Skip to Next | ✅           |
 | s                   | Shuffle Playlist              | ✅           |
-| w / e               | Brightness − / +              | ✅           |
-| r / t               | Contrast − / +                | ✅           |
-| y / u               | Saturation − / +              | ✅           |
-| i / o               | Hue − / +                     | ✅           |
+| w                   | Decrease Brightness           | ✅           |
+| e                   | Increase Brightness           | ✅           |
+| r                   | Decrease Contrast             | ✅           |
+| t                   | Increase Contrast             | ✅           |
+| y                   | Decrease Saturation           | ✅           |
+| u                   | Increase Saturation           | ✅           |
+| i                   | Decrease Hue                  | ✅           |
+| o                   | Increase Hue                  | ✅           |
 | q                   | Reset Video Adjustments       | ✅           |
-| , / .               | Subtitle Delay − / + 0.5s     | ✅           |
-| Ctrl + , / .        | Subtitle Delay − / + 5s       | ✅           |
+| ,                   | Subtitle Delay −0.5 s         | ✅           |
+| .                   | Subtitle Delay +0.5 s         | ✅           |
+| Ctrl + ,            | Subtitle Delay −5 s           | ✅           |
+| Ctrl + .            | Subtitle Delay +5 s           | ✅           |
 | /                   | Reset Subtitle Delay          | ✅           |
-| Alt + Arrow Keys    | Move Subtitles                | ✅           |
+| Alt + Up Arrow      | Move Subtitles Up             | ✅           |
+| Alt + Down Arrow    | Move Subtitles Down           | ✅           |
+| Alt + Left Arrow    | Move Subtitles Left           | ✅           |
+| Alt + Right Arrow   | Move Subtitles Right          | ✅           |
 | Alt + Home          | Reset Subtitle Position       | ✅           |
-| Alt + Page Up/Down  | Subtitle Font Size + / −      | ✅           |
-| Shift + , / .       | Audio Delay Slower / Faster   | ✅           |
+| Alt + Page Up       | Increase Subtitle Font Size   | ✅           |
+| Alt + Page Down     | Decrease Subtitle Font Size   | ✅           |
+| Shift + ,           | Audio Delay Slower (+0.05 s)  | ✅           |
+| Shift + .           | Audio Delay Faster (−0.05 s)  | ✅           |
 | Shift + /           | Reset Audio Delay             | ✅           |
-| d / f               | Previous / Next Frame         | ✅           |
+| d                   | Previous Frame                | ✅           |
+| f                   | Next Frame                    | ✅           |
 | k                   | Capture Screenshot            | ✅           |
 | Tab                 | Playback Information          | ✅           |
-| Num 6 / Num 4       | Stretch Frame Width + / −     | ✅           |
-| Num 8 / Num 2       | Stretch Frame Height + / −    | ✅           |
+| Num 6               | Stretch Frame Width +         | ✅           |
+| Num 4               | Stretch Frame Width −         | ✅           |
+| Num 8               | Stretch Frame Height +        | ✅           |
+| Num 2               | Stretch Frame Height −        | ✅           |
 | Num 5               | Reset Frame Stretch           | ✅           |
 
 - PotPlayer-inspired playback tools:
