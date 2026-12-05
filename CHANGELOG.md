@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Toggling subtitles off and on no longer re-adds the subtitle file and creates duplicate tracks
+- **Enter now enters true fullscreen** instead of a maximized, windowed-looking window: the maximize state is cleared first and the app follows the window manager's actual fullscreen state
 
 ### Documentation
 - Added a Fedora/RPM Fusion note: Fedora's `ffmpeg-free` has no HEVC decoder, so HEVC files show a black screen until the full `ffmpeg` package is installed
