@@ -62,10 +62,13 @@ ReinPlayer follows the **MVVM** architecture along with a hybrid **feature + lay
 
 ---
 
-## 🎉 What's New in v1.2.0
+## 🎉 What's New in v1.3.0
 
-This release brings PotPlayer-inspired playback tools:
+This release adds PotPlayer-style dual subtitles on top of the 1.2 playback tools:
 
+- 🗣️ **Dual Subtitles** - Primary subtitle at the bottom, a second track at the top, for learning or watching with two languages
+- 📑 **Subtitle Track List** - Every embedded and added track in the menu, with a check mark on the active one
+- 🌍 **Remembered Secondary Language** - The next file automatically gets a secondary track in the same language when available
 - 🎛️ **Video Adjustments** - Real-time brightness, contrast, saturation and hue with reset
 - 🔊 **Subtitle & Audio Sync** - Delay corrections with fine, large and reset shortcuts
 - 🖼️ **Frames & Screenshots** - Step frame by frame and capture PNGs at the video's original resolution
@@ -193,7 +196,12 @@ This release brings PotPlayer-inspired playback tools:
 - Multi-audio track support with automatic detection and manual selection
 - Audio track switching via context menu or settings
 - Auto-load subtitles from the same folder as the video
-- Manual subtitle loading (SRT, VTT formats)
+- Manual subtitle loading (SRT, VTT, ASS, SSA formats)
+- **Dual subtitles** (PotPlayer style): primary track at the bottom, secondary track at the top
+  - Pick any embedded or added track as the secondary subtitle
+  - Add an external subtitle file as the secondary track
+  - Secondary language is remembered and re-selected for the next file
+  - Subtitle delay applies to both tracks
 - Enable / Disable subtitles with customizable shortcuts
 - **Comprehensive subtitle customization**:
   - Font family selection (12+ fonts available)
@@ -498,7 +506,18 @@ yay -R reinplayer-bin
    sudo apt install libmpv2 libmpv-dev zenity
    ```
 
-2. **macOS Security Warning**: 
+2. **HEVC / H.265 video shows a black screen (Fedora):**
+
+   Fedora ships the patent-free `ffmpeg-free`, which contains **no HEVC decoder**, so `libmpv` cannot decode HEVC files. Enable RPM Fusion and install the full ffmpeg package:
+
+   ```bash
+   sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
+   sudo dnf install ffmpeg
+   ```
+
+   Restart ReinPlayer afterwards. Debian/Ubuntu's `libmpv2` already includes HEVC.
+
+3. **macOS Security Warning**: 
    
    When first opening ReinPlayer downloaded from GitHub, macOS may show *"cannot verify developer"* warning because the app is not code-signed.
    

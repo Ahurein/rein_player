@@ -8,10 +8,10 @@ class AppInfo {
   static const String appName = 'ReinPlayer';
 
   /// Current version - should match pubspec.yaml
-  static const String version = '1.2.0';
+  static const String version = '1.3.0';
 
   /// Build number
-  static const String buildNumber = '3';
+  static const String buildNumber = '4';
 
   /// Full version string
   static String get fullVersion => '$version+$buildNumber';

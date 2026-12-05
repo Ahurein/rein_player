@@ -5,6 +5,29 @@ All notable changes to ReinPlayer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-05
+
+### Added
+
+#### Dual Subtitles
+- **PotPlayer-style secondary subtitle track**: the primary subtitle stays at the bottom and a second track is drawn at the top, for watching one language while reading another
+- **Subtitle track list**: the Subtitles menu now lists every embedded and added track with a check mark on the active one
+- **Secondary Subtitle submenu**: add an external subtitle as the secondary track, pick any available track, or disable it
+- **Remembered secondary language**: the chosen language is re-selected automatically for the next file when it has a matching track
+- Secondary-file track names now use the file name instead of `external - auto`
+- All new strings translated for the 8 supported locales
+- Based on the dual-subtitle implementation contributed by @varsoug in upstream PR #98
+
+### Changed
+- Subtitles are rendered by a dedicated Flutter overlay so the primary and secondary lines can be positioned independently while keeping the existing subtitle style settings
+- Subtitle delay now applies to the secondary track as well (`secondary-sub-delay`)
+
+### Fixed
+- Toggling subtitles off and on no longer re-adds the subtitle file and creates duplicate tracks
+
+### Documentation
+- Added a Fedora/RPM Fusion note: Fedora's `ffmpeg-free` has no HEVC decoder, so HEVC files show a black screen until the full `ffmpeg` package is installed
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
