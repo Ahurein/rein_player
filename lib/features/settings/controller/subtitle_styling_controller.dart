@@ -54,6 +54,25 @@ class SubtitleStylingController extends GetxController {
     await _saveSettings();
   }
 
+  /// Increase the font size by a fixed step (keyboard shortcut / buttons).
+  Future<void> increaseFontSize() async {
+    await updateFontSize(settings.value.fontSize + SubtitleConstants.fontSizeStep);
+  }
+
+  /// Decrease the font size by a fixed step (keyboard shortcut / buttons).
+  Future<void> decreaseFontSize() async {
+    await updateFontSize(settings.value.fontSize - SubtitleConstants.fontSizeStep);
+  }
+
+  /// Restore the default subtitle position.
+  Future<void> resetPosition() async {
+    settings.value = settings.value.copyWith(
+      verticalPosition: 0,
+      horizontalPosition: 0,
+    );
+    await _saveSettings();
+  }
+
   /// Move subtitle up
   Future<void> moveUp() async {
     final newPosition = (settings.value.verticalPosition -
@@ -126,6 +145,10 @@ class SubtitleStylingController extends GetxController {
     settings.value = SubtitleSettings.defaults();
     await _saveSettings();
   }
+
+  /// Delay text used in the settings UI.
+  String get positionDisplay =>
+      '${settings.value.verticalPosition.toStringAsFixed(0)}, ${settings.value.horizontalPosition.toStringAsFixed(0)}';
 
   /// Get EdgeInsets for subtitle positioning
   EdgeInsets getSubtitlePadding() {

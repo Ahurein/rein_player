@@ -30,41 +30,45 @@ class WindowActionsController extends GetxController {
     appWindow.maximizeOrRestore();
   }
 
-  void toggleFullScreenWindow() async {
-    isFullScreenMode.value = !isFullScreenMode.value;
-    if (isFullScreenMode.value) {
-      isPinned.value = true;
+  /// Toggles true fullscreen (the window covers the whole screen with no
+  /// window manager decorations). The window manager state is the source of
+  /// truth, so a stale local flag can never turn this into a plain maximize.
+  Future<void> toggleFullScreenWindow() async {
+    final isFullScreen = await windowManager.isFullScreen();
+    await _setFullScreenWindow(!isFullScreen);
+  }
 
-      if (RpDeviceUtils.isMacOS()) {
-        await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
-      }
-
-      await windowManager.setFullScreen(true);
-      await windowManager.setAlwaysOnTop(isPinned.value);
+  Future<void> exitFullscreen() async {
+    if (await windowManager.isFullScreen()) {
+      await _setFullScreenWindow(false);
     } else {
-      isPinned.value = false;
-
-      if (RpDeviceUtils.isMacOS()) {
-        await windowManager.setTitleBarStyle(TitleBarStyle.normal);
-      }
-
-      await windowManager.setFullScreen(false);
-      await windowManager.setAlwaysOnTop(isPinned.value);
+      isFullScreenMode.value = false;
     }
   }
 
-  void exitFullscreen() async {
-    if (isFullScreenMode.value) {
-      isFullScreenMode.value = false;
+  Future<void> _setFullScreenWindow(bool enable) async {
+    isFullScreenMode.value = enable;
+    isPinned.value = enable;
 
-      if (RpDeviceUtils.isMacOS()) {
-        await windowManager.setTitleBarStyle(TitleBarStyle.normal);
-      }
-
-      await windowManager.setFullScreen(false);
-      // Reset always on top to match pinned state
-      await windowManager.setAlwaysOnTop(isPinned.value);
+    if (RpDeviceUtils.isMacOS()) {
+      await windowManager.setTitleBarStyle(
+        enable ? TitleBarStyle.hidden : TitleBarStyle.normal,
+      );
     }
+
+    // A maximized window is not a fullscreen one, and some window managers
+    // keep treating the fullscreen request as a maximize while it stays
+    // maximized. Clear that state first so the request really goes fullscreen.
+    if (enable && await windowManager.isMaximized()) {
+      await windowManager.unmaximize();
+    }
+
+    await windowManager.setFullScreen(enable);
+    await windowManager.setAlwaysOnTop(isPinned.value);
+
+    // Some window managers apply the request asynchronously; mirror what the
+    // window actually reports instead of trusting the optimistic flag.
+    isFullScreenMode.value = await windowManager.isFullScreen();
   }
 
   void closeWindow() async {
@@ -73,8 +77,8 @@ class WindowActionsController extends GetxController {
   }
 
   void toggleWindowSize() async {
-    if (isFullScreenMode.value) {
-      exitFullscreen();
+    if (await windowManager.isFullScreen()) {
+      await exitFullscreen();
     } else {
       appWindow.maximizeOrRestore();
     }

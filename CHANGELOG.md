@@ -5,6 +5,49 @@ All notable changes to ReinPlayer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-05
+
+### Added
+
+#### Dual Subtitles
+- **PotPlayer-style secondary subtitle track**: the primary subtitle stays at the bottom and a second track is drawn at the top, for watching one language while reading another
+- **Subtitle track list**: the Subtitles menu now lists every embedded and added track with a check mark on the active one
+- **Secondary Subtitle submenu**: add an external subtitle as the secondary track, pick any available track, or disable it
+- **Remembered secondary language**: the chosen language is re-selected automatically for the next file when it has a matching track
+- Secondary-file track names now use the file name instead of `external - auto`
+- All new strings translated for the 8 supported locales
+- Based on the dual-subtitle implementation contributed by @varsoug in upstream PR #98
+
+### Changed
+- Subtitles are rendered by a dedicated Flutter overlay so the primary and secondary lines can be positioned independently while keeping the existing subtitle style settings
+- Subtitle delay now applies to the secondary track as well (`secondary-sub-delay`)
+
+### Fixed
+- Toggling subtitles off and on no longer re-adds the subtitle file and creates duplicate tracks
+- **Enter now enters true fullscreen** instead of a maximized, windowed-looking window: the maximize state is cleared first and the app follows the window manager's actual fullscreen state
+
+### Documentation
+- Added a Fedora/RPM Fusion note: Fedora's `ffmpeg-free` has no HEVC decoder, so HEVC files show a black screen until the full `ffmpeg` package is installed
+
+## [1.2.0] - 2026-12-04
+
+### Added
+
+#### Playback Tools
+- **Video Adjustments**: Real-time brightness, contrast, saturation and hue applied through the mpv engine (W/E, R/T, Y/U, I/O, Q to reset)
+- **Subtitle Sync**: Per-file subtitle delay with fine (0.5 s), large (5 s) and reset shortcuts
+- **Audio Sync**: Audio delay adjustment in 0.05 s steps with reset
+- **Frame Stepping**: Pause and step one frame forward or backward (F/D)
+- **Screenshots**: Capture a PNG at the video's original resolution (K), with a configurable destination folder
+- **Playback Info Overlay**: Tab shows resolution, codec, tracks, speed and delays
+- **On-Screen Feedback**: OSD for adjustments, speed, frames, screenshots and stretch changes
+- **Numpad Frame Stretch**: PotPlayer-style Num 6/4 and Num 8/2 stretching with Num 5 reset
+- **4x Playback Speed**: Speed steps extended to 4x
+
+### Changed
+- Enter now always toggles fullscreen, regardless of which panel has focus, and Esc only exits fullscreen
+- Playback speed is clamped to 0.25x–4x
+
 ## [1.1.0] - 2026-02-08
 
 ### Added

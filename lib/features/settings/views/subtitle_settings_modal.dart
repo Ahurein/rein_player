@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
+import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/subtitle_constants.dart';
@@ -15,7 +16,7 @@ class SubtitleSettingsModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Dialog(
         backgroundColor: Colors.grey[900],
         shape: RoundedRectangleBorder(
@@ -62,6 +63,7 @@ class SubtitleSettingsModal extends StatelessWidget {
                 tabs: [
                   Tab(text: LocaleKeys.subtitleTabFont.tr),
                   Tab(text: LocaleKeys.subtitleTabPosition.tr),
+                  Tab(text: LocaleKeys.subtitleTabSync.tr),
                   Tab(text: LocaleKeys.subtitleTabAdvanced.tr),
                 ],
               ),
@@ -73,6 +75,7 @@ class SubtitleSettingsModal extends StatelessWidget {
                   children: [
                     _FontTab(),
                     _PositionTab(),
+                    _SyncTab(),
                     _AdvancedTab(),
                   ],
                 ),
@@ -179,6 +182,12 @@ class _FontTab extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
+                Obx(() => IconButton(
+                      onPressed: controller.decreaseFontSize,
+                      icon: const Icon(Icons.text_decrease, size: 18),
+                      color: RpColors.white_300,
+                      visualDensity: VisualDensity.compact,
+                    )),
                 Expanded(
                   child: Obx(() => Slider(
                         value: controller.settings.value.fontSize,
@@ -190,6 +199,12 @@ class _FontTab extends StatelessWidget {
                         },
                       )),
                 ),
+                Obx(() => IconButton(
+                      onPressed: controller.increaseFontSize,
+                      icon: const Icon(Icons.text_increase, size: 18),
+                      color: RpColors.white_300,
+                      visualDensity: VisualDensity.compact,
+                    )),
                 const SizedBox(width: 12),
                 Obx(() => Container(
                       width: 60,
@@ -327,9 +342,168 @@ class _PositionTab extends StatelessWidget {
                     ),
                   )),
             ),
+            const SizedBox(height: 16),
+            Center(
+              child: TextButton.icon(
+                onPressed: controller.resetPosition,
+                icon: const Icon(Icons.restart_alt, size: 16),
+                label: const Text(
+                  'Reset Position',
+                  style: TextStyle(fontSize: 12),
+                ),
+                style: TextButton.styleFrom(foregroundColor: RpColors.accent),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Synchronisation, visibility and font size shortcuts
+class _SyncTab extends StatelessWidget {
+  const _SyncTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = SubtitleController.to;
+
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Text(
+                  'Subtitle delay',
+                  style: TextStyle(color: RpColors.white, fontSize: 14),
+                ),
+                const Spacer(),
+                Obx(() => Text(
+                      subtitle.delayFormatted,
+                      style: const TextStyle(
+                        color: RpColors.accent,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )),
+              ],
+            ),
+            Obx(() => Slider(
+                  value: subtitle.subtitleDelay.value.clamp(
+                    -SubtitleController.maxDelay,
+                    SubtitleController.maxDelay,
+                  ),
+                  min: -SubtitleController.maxDelay,
+                  max: SubtitleController.maxDelay,
+                  divisions: 1200,
+                  activeColor: RpColors.accent,
+                  onChanged: subtitle.setDelay,
+                )),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _DelayButton(
+                  label: '-5 s',
+                  onPressed: () => subtitle.adjustDelay(-5.0),
+                ),
+                _DelayButton(
+                  label: '-0.5 s',
+                  onPressed: () => subtitle.adjustDelay(-0.5),
+                ),
+                _DelayButton(
+                  label: '+0.5 s',
+                  onPressed: () => subtitle.adjustDelay(0.5),
+                ),
+                _DelayButton(
+                  label: '+5 s',
+                  onPressed: () => subtitle.adjustDelay(5.0),
+                ),
+                _DelayButton(
+                  label: 'Reset',
+                  onPressed: subtitle.resetDelay,
+                  isAccent: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Show subtitles',
+                    style: TextStyle(color: RpColors.white, fontSize: 14),
+                  ),
+                ),
+                Obx(() => Switch(
+                      value: subtitle.isSubtitleEnabled.value,
+                      onChanged: (_) => subtitle.toggleSubtitle(),
+                      activeColor: RpColors.accent,
+                      inactiveThumbColor: RpColors.white_300,
+                      inactiveTrackColor: RpColors.black_600,
+                    )),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Font size',
+              style: TextStyle(color: RpColors.white, fontSize: 14),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _DelayButton(
+                  label: 'Smaller',
+                  onPressed:
+                      SubtitleStylingController.to.decreaseFontSize,
+                ),
+                const SizedBox(width: 12),
+                _DelayButton(
+                  label: 'Larger',
+                  onPressed:
+                      SubtitleStylingController.to.increaseFontSize,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Shortcuts: , / . shift the subtitle delay by 0.5 s, '
+              'Ctrl + , / . by 5 s, / resets it. Alt + arrows move the '
+              'subtitles, Alt + Page Up/Down changes the font size.',
+              style: TextStyle(color: RpColors.white_300, fontSize: 11),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DelayButton extends StatelessWidget {
+  const _DelayButton({
+    required this.label,
+    required this.onPressed,
+    this.isAccent = false,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool isAccent;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: isAccent ? RpColors.accent : RpColors.white,
+        visualDensity: VisualDensity.compact,
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 12)),
     );
   }
 }

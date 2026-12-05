@@ -9,8 +9,12 @@ import 'package:rein_player/features/playback/controller/ab_loop_controller.dart
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_info_controller.dart';
+import 'package:rein_player/features/playback/controller/screenshot_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/settings/views/audio_sync_modal.dart';
+import 'package:rein_player/features/settings/views/video_adjustments_modal.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -48,10 +52,16 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuAddSubtitle.tr,
           onTap: SubtitleController.to.loadSubtitle,
         ),
+        ..._buildPrimarySubtitleTrackItems(),
         RpMenuItem(
           icon: Icons.remove,
           text: LocaleKeys.menuDisableSubtitle.tr,
           onTap: SubtitleController.to.disableSubtitle,
+        ),
+        RpMenuItem(
+          icon: Icons.subtitles_outlined,
+          text: LocaleKeys.menuSecondarySubtitle.tr,
+          subMenuItems: _buildSecondarySubtitleMenu(),
         ),
         RpMenuItem(
           icon: Icons.settings,
@@ -63,12 +73,50 @@ List<RpMenuItem> get defaultMenuData {
       ],
     ),
 
+    /// Video adjustments / screenshots / playback information
+    RpMenuItem(
+      text: LocaleKeys.menuVideo.tr,
+      icon: Icons.movie_filter,
+      subMenuItems: [
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuVideoAdjustments.tr,
+          onTap: () {
+            Get.dialog(const VideoAdjustmentsModal());
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.camera_alt,
+          text: LocaleKeys.menuScreenshot.tr,
+          onTap: ScreenshotController.to.capture,
+        ),
+        RpMenuItem(
+          icon: Icons.folder_open,
+          text: LocaleKeys.menuScreenshotFolder.tr,
+          onTap: ScreenshotController.to.pickOutputDirectory,
+        ),
+        RpMenuItem(
+          icon: PlaybackInfoController.to.isVisible.value ? Icons.check : null,
+          text: LocaleKeys.menuPlaybackInfo.tr,
+          onTap: PlaybackInfoController.to.toggle,
+        ),
+      ],
+    ),
+
     /// Audio
     RpMenuItem(
       text: LocaleKeys.menuAudio.tr,
       icon: Icons.audiotrack,
-      subMenuItems:
-          _buildAudioTrackMenu(availableAudioTracks, currentAudioTrack),
+      subMenuItems: [
+        ..._buildAudioTrackMenu(availableAudioTracks, currentAudioTrack),
+        RpMenuItem(
+          icon: Icons.sync_alt,
+          text: LocaleKeys.menuAudioSync.tr,
+          onTap: () {
+            Get.dialog(const AudioSyncModal());
+          },
+        ),
+      ],
     ),
 
     // Preferences submenu
@@ -507,6 +555,52 @@ List<RpMenuItem> _buildAudioTrackMenu(
   }
 
   return audioMenuItems;
+}
+
+List<RpMenuItem> _buildPrimarySubtitleTrackItems() {
+  final controller = SubtitleController.to;
+  final currentId = controller.currentPrimaryTrackId.value;
+
+  return [
+    for (final track in controller.availableSubtitleTracks)
+      RpMenuItem(
+        icon: currentId == track.id ? Icons.check : null,
+        text: controller.getSubtitleTrackDisplayName(track),
+        onTap: () async {
+          await controller.selectPrimaryTrack(track);
+        },
+      ),
+  ];
+}
+
+List<RpMenuItem> _buildSecondarySubtitleMenu() {
+  final controller = SubtitleController.to;
+  final currentId = controller.currentSecondaryTrackId.value;
+  final primaryId = controller.currentPrimaryTrackId.value;
+
+  return [
+    RpMenuItem(
+      icon: Icons.add,
+      text: LocaleKeys.menuAddSecondarySubtitle.tr,
+      onTap: controller.loadSecondarySubtitle,
+    ),
+    for (final track in controller.availableSubtitleTracks)
+      RpMenuItem(
+        icon: currentId == track.id ? Icons.check : null,
+        text: controller.getSubtitleTrackDisplayName(track),
+        // mpv cannot show one track in both places
+        enabled: track.id != primaryId,
+        onTap: () async {
+          await controller.selectSecondaryTrack(track);
+        },
+      ),
+    RpMenuItem(
+      icon: Icons.remove,
+      text: LocaleKeys.menuDisableSecondarySubtitle.tr,
+      enabled: currentId.isNotEmpty,
+      onTap: controller.disableSecondarySubtitle,
+    ),
+  ];
 }
 
 ContextMenu createContextMenu() {

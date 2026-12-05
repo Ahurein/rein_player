@@ -62,19 +62,20 @@ ReinPlayer follows the **MVVM** architecture along with a hybrid **feature + lay
 
 ---
 
-## 🎉 What's New in v1.1.0
+## 🎉 What's New in v1.3.0
 
-This release brings powerful new features and significant improvements:
+This release adds PotPlayer-style dual subtitles on top of the 1.2 playback tools:
 
-- 🎯 **Context-Aware Keyboard Shortcuts** - Arrow keys intelligently switch between player and playlist control
-- 🔖 **Bookmark Management** - Save and navigate multiple timestamps per video
-- 🔁 **A-B Loop Segments** - PotPlayer-compatible loop system for practice and learning
-- 👁️ **Seek Preview** - Visual timestamp overlay when seeking
-- 🎨 **Enhanced Subtitle Customization** - Full control over fonts, colors, and positioning
-- ⏯️ **Resume Playback** - Pick up right where you left off with timestamp memory
-- 🍎 **macOS Enhancements** - Set as default player, improved Finder integration
-- 📋 **Rich Playlist Context Menu** - Delete, copy, show in file manager, and more
-- ⚙️ **Global Keyboard Shortcuts Toggle** - Enable/disable all shortcuts instantly
+- 🗣️ **Dual Subtitles** - Primary subtitle at the bottom, a second track at the top, for learning or watching with two languages
+- 📑 **Subtitle Track List** - Every embedded and added track in the menu, with a check mark on the active one
+- 🌍 **Remembered Secondary Language** - The next file automatically gets a secondary track in the same language when available
+- 🎛️ **Video Adjustments** - Real-time brightness, contrast, saturation and hue with reset
+- 🔊 **Subtitle & Audio Sync** - Delay corrections with fine, large and reset shortcuts
+- 🖼️ **Frames & Screenshots** - Step frame by frame and capture PNGs at the video's original resolution
+- 📺 **Numpad Frame Stretch** - Num 6/4 width, Num 8/2 height, Num 5 reset
+- ⏩ **4x Playback Speed** - Speed range extended from 0.25x to 4x
+- 📋 **Playback Info Overlay** - Resolution, codec, tracks, speed and delays on Tab
+- ⌨️ **Enter Always Fullscreen** - Enter toggles fullscreen from any panel; Esc exits
 
 [View Full Changelog →](CHANGELOG.md)
 
@@ -93,9 +94,10 @@ This release brings powerful new features and significant improvements:
 | ------------------- | ----------------------------- | ------------ |
 | Spacebar            | Pause / Play                  | ✅           |
 | m                   | Mute / Unmute                 | ✅           |
-| Ctrl + h            | Show / Hide Subtitles         | ✅           |
+| h                   | Show / Hide Subtitles         | ✅           |
+| Alt + h             | Toggle Subtitle Visibility    | ✅           |
 | Esc                 | Exit Fullscreen               | ✅           |
-| Enter               | Enter Fullscreen              | ✅           |
+| Enter               | Toggle Fullscreen             | ✅           |
 | Right Arrow         | Seek Forward                  | ✅           |
 | Left Arrow          | Seek Backward                 | ✅           |
 | Shift + Right Arrow | Big Seek Forward              | ✅           |
@@ -116,12 +118,52 @@ This release brings powerful new features and significant improvements:
 | Ctrl + k            | Toggle Keyboard Bindings      | ✅           |
 | Ctrl + d            | Toggle Developer Log          | ✅           |
 | x                   | Decrease Playback Speed       | ✅           |
-| c                   | Increase Playback Speed       | ✅           |
+| c                   | Increase Playback Speed (4x)  | ✅           |
+| z                   | Reset Playback Speed          | ✅           |
 | Page Up             | Goto Previous Video           | ✅           |
 | Page Down           | Goto Next Video               | ✅           |
 | Shift + Delete      | Delete Video and Skip to Next | ✅           |
 | s                   | Shuffle Playlist              | ✅           |
+| w                   | Decrease Brightness           | ✅           |
+| e                   | Increase Brightness           | ✅           |
+| r                   | Decrease Contrast             | ✅           |
+| t                   | Increase Contrast             | ✅           |
+| y                   | Decrease Saturation           | ✅           |
+| u                   | Increase Saturation           | ✅           |
+| i                   | Decrease Hue                  | ✅           |
+| o                   | Increase Hue                  | ✅           |
+| q                   | Reset Video Adjustments       | ✅           |
+| ,                   | Subtitle Delay −0.5 s         | ✅           |
+| .                   | Subtitle Delay +0.5 s         | ✅           |
+| Ctrl + ,            | Subtitle Delay −5 s           | ✅           |
+| Ctrl + .            | Subtitle Delay +5 s           | ✅           |
+| /                   | Reset Subtitle Delay          | ✅           |
+| Alt + Up Arrow      | Move Subtitles Up             | ✅           |
+| Alt + Down Arrow    | Move Subtitles Down           | ✅           |
+| Alt + Left Arrow    | Move Subtitles Left           | ✅           |
+| Alt + Right Arrow   | Move Subtitles Right          | ✅           |
+| Alt + Home          | Reset Subtitle Position       | ✅           |
+| Alt + Page Up       | Increase Subtitle Font Size   | ✅           |
+| Alt + Page Down     | Decrease Subtitle Font Size   | ✅           |
+| Shift + ,           | Audio Delay Slower (+0.05 s)  | ✅           |
+| Shift + .           | Audio Delay Faster (−0.05 s)  | ✅           |
+| Shift + /           | Reset Audio Delay             | ✅           |
+| d                   | Previous Frame                | ✅           |
+| f                   | Next Frame                    | ✅           |
+| k                   | Capture Screenshot            | ✅           |
+| Tab                 | Playback Information          | ✅           |
+| Num 6               | Stretch Frame Width +         | ✅           |
+| Num 4               | Stretch Frame Width −         | ✅           |
+| Num 8               | Stretch Frame Height +        | ✅           |
+| Num 2               | Stretch Frame Height −        | ✅           |
+| Num 5               | Reset Frame Stretch           | ✅           |
 
+- PotPlayer-inspired playback tools:
+  - Real-time brightness, contrast, saturation and hue adjustments on the video engine
+  - Subtitle and audio delay synchronisation, with reset and fine/large steps
+  - Frame-by-frame stepping, PNG screenshots at the video's original resolution and a Tab playback-info overlay
+  - Numpad frame stretching (Num 6/4 width, Num 8/2 height, Num 5 reset) and playback speed up to 4x
+  - On-screen feedback for every adjustment
 - Enhanced fullscreen mode with edge-hover menu display and auto-hide functionality
 - Mouse wheel volume control - scroll over video to adjust volume
 - Window actions (Always-on-top, minimize, maximize, fullscreen, close)
@@ -154,7 +196,12 @@ This release brings powerful new features and significant improvements:
 - Multi-audio track support with automatic detection and manual selection
 - Audio track switching via context menu or settings
 - Auto-load subtitles from the same folder as the video
-- Manual subtitle loading (SRT, VTT formats)
+- Manual subtitle loading (SRT, VTT, ASS, SSA formats)
+- **Dual subtitles** (PotPlayer style): primary track at the bottom, secondary track at the top
+  - Pick any embedded or added track as the secondary subtitle
+  - Add an external subtitle file as the secondary track
+  - Secondary language is remembered and re-selected for the next file
+  - Subtitle delay applies to both tracks
 - Enable / Disable subtitles with customizable shortcuts
 - **Comprehensive subtitle customization**:
   - Font family selection (12+ fonts available)
@@ -459,7 +506,18 @@ yay -R reinplayer-bin
    sudo apt install libmpv2 libmpv-dev zenity
    ```
 
-2. **macOS Security Warning**: 
+2. **HEVC / H.265 video shows a black screen (Fedora):**
+
+   Fedora ships the patent-free `ffmpeg-free`, which contains **no HEVC decoder**, so `libmpv` cannot decode HEVC files. Enable RPM Fusion and install the full ffmpeg package:
+
+   ```bash
+   sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
+   sudo dnf install ffmpeg
+   ```
+
+   Restart ReinPlayer afterwards. Debian/Ubuntu's `libmpv2` already includes HEVC.
+
+3. **macOS Security Warning**: 
    
    When first opening ReinPlayer downloaded from GitHub, macOS may show *"cannot verify developer"* warning because the app is not code-signed.
    

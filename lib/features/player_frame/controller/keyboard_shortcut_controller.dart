@@ -1,18 +1,29 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
+import 'package:rein_player/features/playback/controller/audio_sync_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/playback/controller/playback_info_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
+import 'package:rein_player/features/playback/controller/player_osd_controller.dart';
+import 'package:rein_player/features/playback/controller/screenshot_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
+import 'package:rein_player/features/playback/controller/video_stretch_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
+import 'package:rein_player/features/player_frame/models/shortcut_modifiers.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
+import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
+import 'package:rein_player/features/settings/controller/video_adjustments_controller.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -20,66 +31,105 @@ import 'package:rein_player/utils/localization/locale_keys.dart';
 class KeyboardController extends GetxController {
   static KeyboardController get to => Get.find();
 
-  void handleKey(KeyEvent event) async {
-    if (event is KeyDownEvent) {
-      // Check if shortcuts are enabled
-      if (!KeyboardPreferencesController.to.shortcutsEnabled.value) {
-        return; // Skip all shortcut processing
-      }
+  /// Handles a raw key event. Returns `true` when the event was consumed so it
+  /// does not reach focus traversal / button activation.
+  bool handleKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
 
-      final isShiftPressed = HardwareKeyboard.instance.isShiftPressed;
-      final isCtrlPressed = HardwareKeyboard.instance.isControlPressed;
-      final currentKey = event.logicalKey;
+    // Check if shortcuts are enabled
+    if (!KeyboardPreferencesController.to.shortcutsEnabled.value) {
+      return false;
+    }
 
-      // Get the keyboard preferences controller
-      final keyPrefs = KeyboardPreferencesController.to;
+    // Never hijack keys while the user types into a text field or while a
+    // dialog / settings panel is on top of the player.
+    if (_isTextInputFocused() || _isDialogOpen()) return false;
 
-      // Check each action and its assigned key
-      final keyBindings = keyPrefs.keyBindings;
+    final keyPrefs = KeyboardPreferencesController.to;
+    final action = keyPrefs.resolveAction(
+      event.logicalKey,
+      activeShortcutModifiers(),
+    );
+    if (action == null) return false;
 
-      // Get action context early for context-aware checks
-      final actionContext = NavigationContextController.to.currentContext.value;
+    unawaited(_execute(action));
+    return true;
+  }
 
-      // Play/Pause (only in player context to avoid conflicts with playlist Space)
-      if (currentKey == keyBindings['play_pause'] &&
-          actionContext == ActionContext.player) {
-        ControlsController.to.pauseOrPlay();
-        return;
-      }
+  bool _isTextInputFocused() {
+    final focusedContext = FocusManager.instance.primaryFocus?.context;
+    if (focusedContext == null) return false;
 
-      // Fullscreen (only in player context to avoid conflicts with playlist Enter)
-      if (currentKey == keyBindings['toggle_maximize_window'] &&
-          !WindowActionsController.to.isFullScreenMode.value &&
-          actionContext == ActionContext.player) {
-        WindowActionsController.to.toggleWindowSize();
-        return;
-      }
+    bool isEditable(Element? element) {
+      if (element == null) return false;
+      var found = element.widget is EditableText;
+      if (found) return true;
+      element.visitAncestorElements((ancestor) {
+        if (ancestor.widget is EditableText) {
+          found = true;
+          return false;
+        }
+        return true;
+      });
+      return found;
+    }
 
-      // Seek operations (with modifier key support)
-      if (currentKey == keyBindings['seek_backward'] ||
-          currentKey == keyBindings['big_seek_backward']) {
-        if (isShiftPressed && currentKey == keyBindings['big_seek_backward']) {
-          await ControlsController.to.bigSeekBackward();
-        } else if (!isShiftPressed &&
-            currentKey == keyBindings['seek_backward']) {
-          await ControlsController.to.seekBackward();
+    return isEditable(focusedContext is Element ? focusedContext : null);
+  }
+
+  bool _isDialogOpen() {
+    if (Get.isDialogOpen ?? false) return true;
+    try {
+      final context = Get.context;
+      if (context == null) return false;
+      final route = ModalRoute.of(context);
+      return route != null && !route.isCurrent;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _execute(String action) async {
+    final actionContext = NavigationContextController.to.currentContext.value;
+
+    switch (action) {
+      case 'play_pause':
+        if (actionContext == ActionContext.playlist) {
+          if (AlbumContentController.to.selectedIndex.value >= 0) {
+            AlbumContentController.to.playSelectedItem();
+          } else {
+            await ControlsController.to.player.seek(Duration.zero);
+          }
+        } else {
+          ControlsController.to.pauseOrPlay();
         }
         return;
-      }
 
-      if (currentKey == keyBindings['seek_forward'] ||
-          currentKey == keyBindings['big_seek_forward']) {
-        if (isShiftPressed && currentKey == keyBindings['big_seek_forward']) {
-          await ControlsController.to.bigSeekForward();
-        } else if (!isShiftPressed &&
-            currentKey == keyBindings['seek_forward']) {
-          await ControlsController.to.seekForward();
-        }
+      // Enter always toggles the app fullscreen, regardless of which panel
+      // currently has focus.
+      case 'toggle_maximize_window':
+        WindowActionsController.to.toggleFullScreenWindow();
         return;
-      }
 
-      // Volume controls / Playlist navigation (context-aware)
-      if (currentKey == keyBindings['volume_up']) {
+      // Esc only leaves fullscreen; it never enters it.
+      case 'toggle_fullscreen':
+        WindowActionsController.to.exitFullscreen();
+        return;
+
+      case 'seek_backward':
+        await ControlsController.to.seekBackward();
+        return;
+      case 'seek_forward':
+        await ControlsController.to.seekForward();
+        return;
+      case 'big_seek_backward':
+        await ControlsController.to.bigSeekBackward();
+        return;
+      case 'big_seek_forward':
+        await ControlsController.to.bigSeekForward();
+        return;
+
+      case 'volume_up':
         if (actionContext == ActionContext.player) {
           final currentVolume = VolumeController.to.currentVolume.value;
           final volumeToSet = currentVolume + 0.1;
@@ -92,9 +142,8 @@ class KeyboardController extends GetxController {
           AlbumContentController.to.selectPreviousItem();
         }
         return;
-      }
 
-      if (currentKey == keyBindings['volume_down']) {
+      case 'volume_down':
         if (actionContext == ActionContext.player) {
           final currentVolume = VolumeController.to.currentVolume.value;
           final volumeToSet = currentVolume - 0.1;
@@ -107,155 +156,49 @@ class KeyboardController extends GetxController {
           AlbumContentController.to.selectNextItem();
         }
         return;
-      }
 
-      // Play selected item in playlist context with Enter/Space
-      if (actionContext == ActionContext.playlist &&
-          (currentKey == LogicalKeyboardKey.enter || 
-           currentKey == LogicalKeyboardKey.space)) {
-        
-        // If an item is highlighted, play it
-        if (AlbumContentController.to.selectedIndex.value >= 0) {
-          AlbumContentController.to.playSelectedItem();
-        } else {
-          // No highlight, replay current video from start
-          await ControlsController.to.player.seek(Duration.zero);
-        }
-        return;
-      }
-
-      // Toggle mute
-      if (currentKey == keyBindings['toggle_mute']) {
+      case 'toggle_mute':
         VolumeController.to.toggleVolumeMuteState();
         return;
-      }
 
-      // Toggle subtitle
-      if (currentKey == keyBindings['toggle_subtitle']) {
+      case 'toggle_subtitle':
+      case 'toggle_subtitle_visibility':
         SubtitleController.to.toggleSubtitle();
         return;
-      }
 
-      // Exit fullscreen
-      if (currentKey == keyBindings['toggle_fullscreen']) {
-        WindowActionsController.to.toggleFullScreenWindow();
-        return;
-      }
-
-      // Bookmark operations (B key with various modifiers)
-      if (currentKey == keyBindings['add_bookmark']) {
-        // Ctrl+Shift+B: Toggle bookmark list
-        if (isCtrlPressed && isShiftPressed) {
-          BookmarkController.to.toggleBookmarkOverlay();
-          return;
-        }
-        // Ctrl+B: Add bookmark (but not Shift, to avoid conflict with toggle playlist)
-        if (isCtrlPressed && !isShiftPressed) {
-          await BookmarkController.to.addBookmark();
-          return;
-        }
-        // Shift+B: Previous bookmark
-        if (isShiftPressed && !isCtrlPressed) {
-          await BookmarkController.to.jumpToPreviousBookmark();
-          return;
-        }
-        // B alone: Next bookmark
-        if (!isCtrlPressed && !isShiftPressed) {
-          await BookmarkController.to.jumpToNextBookmark();
-          return;
-        }
-      }
-
-      // A-B Loop operations (L key with various modifiers)
-      if (currentKey == keyBindings['add_ab_loop_segment'] ||
-          currentKey == keyBindings['toggle_ab_loop_overlay'] ||
-          currentKey == keyBindings['toggle_ab_loop_playback']) {
-        // Ctrl+Shift+L: Toggle A-B loop playback
-        if (isCtrlPressed && isShiftPressed &&
-            currentKey == keyBindings['toggle_ab_loop_playback']) {
-          ABLoopController.to.toggleABLoopPlayback();
-          return;
-        }
-        // Ctrl+L: Add segment at current position
-        if (isCtrlPressed && !isShiftPressed &&
-            currentKey == keyBindings['add_ab_loop_segment']) {
-          ABLoopController.to.addSegmentAtCurrentPosition();
-          return;
-        }
-        // L alone: Toggle A-B loop overlay
-        if (!isCtrlPressed && !isShiftPressed &&
-            currentKey == keyBindings['toggle_ab_loop_overlay']) {
-          ABLoopController.to.toggleOverlay();
-          return;
-        }
-      }
-
-      // A-B Loop segment navigation
-      if (currentKey == keyBindings['previous_ab_loop_segment']) {
-        // [: Previous segment
-        await ABLoopController.to.jumpToPreviousSegment();
-        return;
-      }
-
-      if (currentKey == keyBindings['next_ab_loop_segment']) {
-        // ]: Next segment
-        await ABLoopController.to.jumpToNextSegment();
-        return;
-      }
-
-      // Export A-B loops to PBF
-      if (currentKey == keyBindings['export_ab_loops'] &&
-          isCtrlPressed &&
-          isShiftPressed) {
-        await ABLoopController.to.exportToPBF();
-        return;
-      }
-
-      // Toggle playlist (with Ctrl modifier)
-      if (currentKey == keyBindings['toggle_playlist'] && isCtrlPressed) {
+      case 'toggle_playlist':
         PlaylistController.to.togglePlaylistWindow();
         if (PlaylistController.to.isPlaylistWindowOpened.value) {
           NavigationContextController.to.switchToPlaylist();
         }
         return;
-      }
 
-      // Toggle developer log (with Ctrl modifier)
-      if (currentKey == keyBindings['toggle_developer_log'] && isCtrlPressed) {
+      case 'toggle_developer_log':
         DeveloperLogController.to.toggleVisibility();
         return;
-      }
 
-      // Toggle keyboard bindings (with Ctrl modifier)
-      if (currentKey == keyBindings['toggle_keyboard_bindings'] && isCtrlPressed) {
+      case 'toggle_keyboard_bindings':
         Get.dialog(const KeyboardBindingsModal());
         return;
-      }
 
-      // Playback speed controls
-      if (currentKey == keyBindings['decrease_speed']) {
+      case 'decrease_speed':
         PlaybackSpeedController.to.decreaseSpeed();
         return;
-      }
-
-      if (currentKey == keyBindings['increase_speed']) {
+      case 'increase_speed':
         PlaybackSpeedController.to.increaseSpeed();
         return;
-      }
+      case 'reset_speed':
+        PlaybackSpeedController.to.resetSpeed();
+        return;
 
-      // Playlist navigation
-      if (currentKey == keyBindings['next_track']) {
+      case 'next_track':
         await AlbumContentController.to.goNextItemInPlaylist();
         return;
-      }
-
-      if (currentKey == keyBindings['previous_track']) {
+      case 'previous_track':
         AlbumContentController.to.goPreviousItemInPlaylist();
         return;
-      }
 
-      // Delete current item and skip to next (with Shift modifier)
-      if (currentKey == keyBindings['delete_and_skip'] && isShiftPressed) {
+      case 'delete_and_skip':
         final success =
             await AlbumContentController.to.deleteCurrentItemAndSkip();
         if (success) {
@@ -267,17 +210,166 @@ class KeyboardController extends GetxController {
           RpSnackbar.error(message: LocaleKeys.snackFailedDeleteFile.tr);
         }
         return;
-      }
 
-      // Shuffle playlist
-      if (currentKey == keyBindings['shuffle_playlist']) {
+      case 'shuffle_playlist':
         AlbumContentController.to.shufflePlaylistContent();
         RpSnackbar.success(
           title: LocaleKeys.snackPlaylistShuffled.tr,
           message: LocaleKeys.snackPlaylistShuffledMsg.tr,
         );
         return;
-      }
+
+      case 'add_bookmark':
+        await BookmarkController.to.addBookmark();
+        return;
+      case 'next_bookmark':
+        await BookmarkController.to.jumpToNextBookmark();
+        return;
+      case 'previous_bookmark':
+        await BookmarkController.to.jumpToPreviousBookmark();
+        return;
+      case 'toggle_bookmark_list':
+        BookmarkController.to.toggleBookmarkOverlay();
+        return;
+
+      case 'add_ab_loop_segment':
+        ABLoopController.to.addSegmentAtCurrentPosition();
+        return;
+      case 'toggle_ab_loop_overlay':
+        ABLoopController.to.toggleOverlay();
+        return;
+      case 'toggle_ab_loop_playback':
+        ABLoopController.to.toggleABLoopPlayback();
+        return;
+      case 'previous_ab_loop_segment':
+        await ABLoopController.to.jumpToPreviousSegment();
+        return;
+      case 'next_ab_loop_segment':
+        await ABLoopController.to.jumpToNextSegment();
+        return;
+      case 'export_ab_loops':
+        await ABLoopController.to.exportToPBF();
+        return;
+
+      // Video colour adjustments
+      case 'brightness_down':
+        await VideoAdjustmentsController.to.adjustBrightness(-1);
+        return;
+      case 'brightness_up':
+        await VideoAdjustmentsController.to.adjustBrightness(1);
+        return;
+      case 'contrast_down':
+        await VideoAdjustmentsController.to.adjustContrast(-1);
+        return;
+      case 'contrast_up':
+        await VideoAdjustmentsController.to.adjustContrast(1);
+        return;
+      case 'saturation_down':
+        await VideoAdjustmentsController.to.adjustSaturation(-1);
+        return;
+      case 'saturation_up':
+        await VideoAdjustmentsController.to.adjustSaturation(1);
+        return;
+      case 'hue_down':
+        await VideoAdjustmentsController.to.adjustHue(-1);
+        return;
+      case 'hue_up':
+        await VideoAdjustmentsController.to.adjustHue(1);
+        return;
+      case 'reset_video_adjustments':
+        await VideoAdjustmentsController.to.resetAll();
+        return;
+
+      // PotPlayer-style frame stretching (numpad)
+      case 'stretch_horizontal_up':
+        await VideoStretchController.to.stretchHorizontalUp();
+        return;
+      case 'stretch_horizontal_down':
+        await VideoStretchController.to.stretchHorizontalDown();
+        return;
+      case 'stretch_vertical_up':
+        await VideoStretchController.to.stretchVerticalUp();
+        return;
+      case 'stretch_vertical_down':
+        await VideoStretchController.to.stretchVerticalDown();
+        return;
+      case 'stretch_reset':
+        await VideoStretchController.to.reset();
+        return;
+
+      // Subtitle synchronisation
+      case 'subtitle_delay_down':
+        await SubtitleController.to.adjustDelay(-0.5);
+        return;
+      case 'subtitle_delay_up':
+        await SubtitleController.to.adjustDelay(0.5);
+        return;
+      case 'subtitle_delay_down_big':
+        await SubtitleController.to.adjustDelay(-5.0);
+        return;
+      case 'subtitle_delay_up_big':
+        await SubtitleController.to.adjustDelay(5.0);
+        return;
+      case 'subtitle_delay_reset':
+        await SubtitleController.to.resetDelay();
+        return;
+
+      // Subtitle layout
+      case 'subtitle_move_up':
+        await SubtitleStylingController.to.moveUp();
+        PlayerOsdController.to.show('Subtitles up', icon: Icons.arrow_upward);
+        return;
+      case 'subtitle_move_down':
+        await SubtitleStylingController.to.moveDown();
+        PlayerOsdController.to.show('Subtitles down', icon: Icons.arrow_downward);
+        return;
+      case 'subtitle_move_left':
+        await SubtitleStylingController.to.moveLeft();
+        PlayerOsdController.to.show('Subtitles left', icon: Icons.arrow_back);
+        return;
+      case 'subtitle_move_right':
+        await SubtitleStylingController.to.moveRight();
+        PlayerOsdController.to.show('Subtitles right', icon: Icons.arrow_forward);
+        return;
+      case 'subtitle_position_reset':
+        await SubtitleStylingController.to.resetPosition();
+        PlayerOsdController.to.show(
+          'Subtitle position reset',
+          icon: Icons.restart_alt,
+        );
+        return;
+      case 'subtitle_font_size_up':
+        await SubtitleStylingController.to.increaseFontSize();
+        return;
+      case 'subtitle_font_size_down':
+        await SubtitleStylingController.to.decreaseFontSize();
+        return;
+
+      // Audio synchronisation
+      case 'audio_delay_slower':
+        await AudioSyncController.to.adjust(AudioSyncController.step);
+        return;
+      case 'audio_delay_faster':
+        await AudioSyncController.to.adjust(-AudioSyncController.step);
+        return;
+      case 'audio_delay_reset':
+        await AudioSyncController.to.reset();
+        return;
+
+      // Frames, screenshots and information
+      case 'previous_frame':
+        await ControlsController.to.stepFrame(forward: false);
+        return;
+      case 'next_frame':
+        await ControlsController.to.stepFrame(forward: true);
+        return;
+      case 'screenshot':
+        await ScreenshotController.to.capture();
+        return;
+      case 'playback_info':
+        PlaybackInfoController.to.toggle();
+        return;
     }
+
   }
 }

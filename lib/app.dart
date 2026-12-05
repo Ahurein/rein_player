@@ -70,10 +70,13 @@ class RpApp extends StatelessWidget {
               Scaffold(
                 body: GestureDetector(
                   onTap: focus.requestFocus,
-                  child: KeyboardListener(
+                  child: Focus(
                     autofocus: true,
                     focusNode: focus,
-                    onKeyEvent: keyboardController.handleKey,
+                    onKeyEvent: (node, event) =>
+                        keyboardController.handleKey(event)
+                            ? KeyEventResult.handled
+                            : KeyEventResult.ignored,
                     child: FullscreenOverlay(
                       child: RpHome(playlistController: playlistController),
                     ),
